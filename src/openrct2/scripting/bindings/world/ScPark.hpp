@@ -88,7 +88,9 @@ namespace OpenRCT2::Scripting
 
         static JSValue messages_get(JSContext* ctx, JSValue thisVal);
 
-        static JSValue messages_set(JSContext* ctx, JSValue thisVal, JSValue value);
+        static JSValue messageQueue_get(JSContext* ctx, JSValue thisVal);
+
+        static JSValue messageArchive_get(JSContext* ctx, JSValue thisVal);
 
         static JSValue postMessage(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv);
 

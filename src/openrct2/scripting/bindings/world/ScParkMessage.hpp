@@ -46,18 +46,6 @@ namespace OpenRCT2::Scripting
         return {};
     }
 
-    inline News::Item NewsItemFromJS(JSContext* ctx, JSValueConst value)
-    {
-        News::Item result{};
-        result.type = GetParkMessageType(JS::ToStdString(ctx, value, "type"));
-        result.assoc = JS::ToOptionalUint(ctx, value, "subject").value_or(0);
-        result.ticks = JS::ToUint(ctx, value, "tickCount");
-        result.monthYear = JS::ToUint(ctx, value, "month");
-        result.day = JS::ToUint(ctx, value, "day");
-        result.text = JS::ToStdString(ctx, value, "text");
-        return result;
-    }
-
     class ScParkMessage;
     extern ScParkMessage gScParkMessage;
     class ScParkMessage : public ScBase

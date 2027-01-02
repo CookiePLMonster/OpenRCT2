@@ -32,6 +32,11 @@ namespace OpenRCT2::Scripting
 
     JSValue ScParkMessage::isArchived_get(JSContext* ctx, JSValue thisVal)
     {
+        if (GetTargetAPIVersion() >= kApiVersionParkMessageArrayDeprecation)
+        {
+            return JS_ThrowPlainError(ctx, "'isArchived' has been removed.");
+        }
+
         auto index = gScParkMessage.GetOpaque<OpaqueParkMessageData*>(thisVal)->index;
         return JS_NewBool(ctx, index >= News::kNewsQueueSize);
     }

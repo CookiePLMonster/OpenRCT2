@@ -354,44 +354,55 @@ namespace OpenRCT2::Scripting
 
     JSValue ScPark::messages_get(JSContext* ctx, JSValue thisVal)
     {
-        JSValue result = JS_NewArray(ctx);
+        if (GetTargetAPIVersion() >= kApiVersionParkMessageArrayDeprecation)
+        {
+            return JS_ThrowPlainError(ctx, "'messages' has been removed. Use 'messageQueue' and/or 'messageArchive' instead.");
+        }
+
+        using namespace JS;
+
+        ScopedValue result = NewArray(ctx);
         int64_t resultIdx = 0;
-        auto& newsItems = getGameState().park.newsItems;
+        const auto& newsItems = getGameState().park.newsItems;
         for (size_t i = 0, newsSize = newsItems.queue.size(); i < newsSize; i++)
         {
-            JS_SetPropertyInt64(ctx, result, resultIdx++, gScParkMessage.New(ctx, i));
+            SetPropertyInt64(ctx, result.get(), resultIdx++, ScopedValue(ctx, gScParkMessage.New(ctx, i)));
         }
         for (size_t i = 0, newsSize = newsItems.archive.size(); i < newsSize; i++)
         {
             auto offset = i + News::kNewsQueueSize;
-            JS_SetPropertyInt64(ctx, result, resultIdx++, gScParkMessage.New(ctx, offset));
+            SetPropertyInt64(ctx, result.get(), resultIdx++, ScopedValue(ctx, gScParkMessage.New(ctx, offset)));
         }
-        return result;
+        return result.release();
     }
 
-    JSValue ScPark::messages_set(JSContext* ctx, JSValue thisVal, JSValue value)
+    JSValue ScPark::messageQueue_get(JSContext* ctx, JSValue thisVal)
     {
-        News::NewsQueue newQueue;
-        News::NewsArchive newArchive;
+        using namespace JS;
 
-        JS::IterateArray(ctx, value, [&newQueue, &newArchive](JSContext* ctx2, JSValueConst item) {
-            const bool isArchived = JS::ToBool(ctx2, item, "isArchived");
-            auto newsItem = NewsItemFromJS(ctx2, item);
-            if (isArchived)
-            {
-                newArchive.push_back(std::move(newsItem));
-            }
-            else
-            {
-                newQueue.push_back(std::move(newsItem));
-            }
-        });
+        ScopedValue result = NewArray(ctx);
+        int64_t resultIdx = 0;
+        const auto& messageQueue = getGameState().park.newsItems.queue;
+        for (size_t i = 0, newsSize = messageQueue.size(); i < newsSize; i++)
+        {
+            SetPropertyInt64(ctx, result.get(), resultIdx++, ScopedValue(ctx, gScParkMessage.New(ctx, i)));
+        }
+        return result.release();
+    }
 
-        auto& newsItems = getGameState().park.newsItems;
-        newsItems.archive = std::move(newArchive);
-        newsItems.queue = std::move(newQueue);
+    JSValue ScPark::messageArchive_get(JSContext* ctx, JSValue thisVal)
+    {
+        using namespace JS;
 
-        return JS_UNDEFINED;
+        ScopedValue result = NewArray(ctx);
+        int64_t resultIdx = 0;
+        const auto& messageArchive = getGameState().park.newsItems.archive;
+        for (size_t i = 0, newsSize = messageArchive.size(); i < newsSize; i++)
+        {
+            auto offset = i + News::kNewsQueueSize;
+            SetPropertyInt64(ctx, result.get(), resultIdx++, ScopedValue(ctx, gScParkMessage.New(ctx, offset)));
+        }
+        return result.release();
     }
 
     JSValue ScPark::postMessage(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
@@ -515,7 +526,9 @@ namespace OpenRCT2::Scripting
             JS_CGETSET_DEF("parkSize", ScPark::parkSize_get, nullptr),
             JS_CGETSET_DEF("name", ScPark::name_get, ScPark::name_set),
             JS_CGETSET_DEF("research", ScPark::research_get, nullptr),
-            JS_CGETSET_DEF("messages", ScPark::messages_get, ScPark::messages_set),
+            JS_CGETSET_DEF("messages", ScPark::messages_get, nullptr),
+            JS_CGETSET_DEF("messageQueue", ScPark::messageQueue_get, nullptr),
+            JS_CGETSET_DEF("messageArchive", ScPark::messageArchive_get, nullptr),
             JS_CGETSET_DEF("casualtyPenalty", ScPark::casualtyPenalty_get, ScPark::casualtyPenalty_set),
             JS_CFUNC_DEF("getFlag", 1, ScPark::getFlag),
             JS_CFUNC_DEF("setFlag", 2, ScPark::setFlag),

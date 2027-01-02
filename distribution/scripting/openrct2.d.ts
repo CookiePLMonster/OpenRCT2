@@ -4432,11 +4432,6 @@ declare global {
 
     interface ParkMessage {
         /**
-         * Whether the message has been shown and archived.
-         */
-        readonly isArchived: boolean;
-
-        /**
          * The date this message was posted in total elapsed months.
          */
         month: number;
@@ -4663,9 +4658,14 @@ declare global {
         readonly research: Research;
 
         /**
-         * The park message / notification queue, and historical messages.
+         * The park message / notification queue.
          */
-        messages: ParkMessage[];
+        readonly messageQueue: ParkMessage[];
+
+        /**
+         * Historical messages.
+         */
+        readonly messageArchive: ParkMessage[];
 
         /**
          * Gets whether a given flag is set or not.

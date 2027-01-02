@@ -45,7 +45,7 @@ namespace OpenRCT2
 namespace OpenRCT2::Scripting
 {
     // Grepped from CI (.github/workflows/publish-plugin-types.yml); keep the format `kPluginApiVersion = N`.
-    static constexpr int32_t kPluginApiVersion = 136;
+    static constexpr int32_t kPluginApiVersion = 137;
 
     // Versions marking breaking changes.
     static constexpr int32_t kApiVersionPeepDeprecation = 33;
@@ -53,6 +53,7 @@ namespace OpenRCT2::Scripting
     static constexpr int32_t kApiVersionCustomActionArgs = 68;
     static constexpr int32_t kApiVersionNetworkIDs = 77;
     static constexpr int32_t kApiVersionStrictTypeChecks = 136;
+    static constexpr int32_t kApiVersionParkMessageArrayDeprecation = 137;
 
     // This stack limit is not precise as quickjs-ng just sets a hard boundary offset from the stack frame
     // where the limit is updated. The actual limit available to quickjs will be more or less depending on
